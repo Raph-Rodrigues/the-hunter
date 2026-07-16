@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://d0w3bxgrweers"]
+
+[ext_resource type="Script" uid="uid://dugxgi46voq87" path="res://scripts/actors/Player.cs" id="1_3vyb7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
+size = Vector2(40, 40)
+
+[node name="Player" type="CharacterBody2D" unique_id=1059369438]
+script = ExtResource("1_3vyb7")
+
+[node name="Sprite" type="ColorRect" parent="." unique_id=647935086]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=2089804917]
+position = Vector2(20, 20)
+shape = SubResource("RectangleShape2D_kixg7")
+debug_color = Color(0.5786368, 0.55295855, 1.1551381e-06, 0.41960785)

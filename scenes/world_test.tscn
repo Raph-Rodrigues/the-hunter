@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cm7b0gemer873"]
+
+[ext_resource type="PackedScene" uid="uid://d0w3bxgrweers" path="res://scenes/player.tscn" id="1_7mhm3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
+size = Vector2(1166, 49)
+
+[node name="WorldTest" type="Node2D" unique_id=1038736595]
+
+[node name="Player" parent="." unique_id=1059369438 instance=ExtResource("1_7mhm3")]
+position = Vector2(376, 267)
+scale = Vector2(2, 2)
+_friction = 1000.0
+_acceleration = 900.0
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1760051415]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=2078992874]
+position = Vector2(579, 651)
+shape = SubResource("RectangleShape2D_kixg7")
