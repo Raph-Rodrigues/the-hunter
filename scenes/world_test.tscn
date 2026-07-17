@@ -12,6 +12,8 @@ position = Vector2(376, 267)
 scale = Vector2(2, 2)
 _friction = 1000.0
 _acceleration = 900.0
+_dashSpeed = 820.0
+_dashTime = 0.32
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=1760051415]
 
