@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://d0w3bxgrweers" path="res://scenes/player.tscn" id="1_7mhm3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
-size = Vector2(1166, 49)
+size = Vector2(1286.3855, 65.25421)
 
 [node name="WorldTest" type="Node2D" unique_id=1038736595]
 
@@ -16,7 +16,46 @@ _dashSpeed = 820.0
 _dashTime = 0.28
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=1760051415]
+collision_layer = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=2078992874]
 position = Vector2(579, 651)
+shape = SubResource("RectangleShape2D_kixg7")
+
+[node name="Ground2" type="StaticBody2D" parent="." unique_id=2057363607]
+position = Vector2(802, -455)
+scale = Vector2(0.22159927, 0.9150014)
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground2" unique_id=1695714579]
+position = Vector2(579, 651)
+shape = SubResource("RectangleShape2D_kixg7")
+
+[node name="Wall" type="StaticBody2D" parent="." unique_id=1482343941]
+position = Vector2(-722, -23)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall" unique_id=2110211468]
+position = Vector2(712, 478.00003)
+rotation = 1.5739075
+shape = SubResource("RectangleShape2D_kixg7")
+
+[node name="Wall2" type="StaticBody2D" parent="." unique_id=1976526306]
+position = Vector2(454, -2)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall2" unique_id=1728286817]
+position = Vector2(712, 478.00003)
+rotation = 1.5739075
+shape = SubResource("RectangleShape2D_kixg7")
+
+[node name="Wall3" type="StaticBody2D" parent="." unique_id=252856326]
+position = Vector2(-60, 162)
+scale = Vector2(0.9325334, 0.4079659)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall3" unique_id=855583228]
+position = Vector2(707.74945, 740.258)
+rotation = 1.5739075
+scale = Vector2(0.5891863, 0.99999994)
 shape = SubResource("RectangleShape2D_kixg7")

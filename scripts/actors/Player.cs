@@ -11,22 +11,37 @@ public partial class Player : CharacterBody2D
 	[ExportGroup("Dash")]
 	[Export] private float _dashSpeed = 600.0f;
 	[Export] private float _dashTime = 0.2f;
-	private float _dashDir = 0.0f;
-	private bool _isDashing = false;
+	private float _dashDir;
+	private bool _isDashing;
 	
 	[ExportGroup("Pulo")]
 	[Export] private float _jumpVelocity = -400.0f;
 	[Export] private int _maxJump = 2;
-	private int _jumpCount = 0;
-	private bool _isJumping = false;
+	private int _jumpCount;
+	private bool _isJumping;
+
+	[ExportSubgroup("Pulo na Parede e Deslizamento na parede")]
+	[Export] private float _wallSlideSpeed = 100.0f;
+	[Export] private float _wallJumpDir = 400.0f;
+	[Export] private float _wallJumpVelY = -350.0f;
+	[Export] private float _slideTime = 2.5f;
+	private Timer _slideTimer;
+	private bool _isSliding;
 	
 	private Vector2 _velocity = Vector2.Zero;
 	private Timer _dashTimer;
 
 	public override void _Ready()
 	{
+		_isJumping = false;
+		_isDashing = false;
+		_isSliding = false;
+		
 		_dashTimer = GetNode<Timer>("DashTimer");
 		_dashTimer.Timeout += OnDashTimerOut;
+		
+		_slideTimer = GetNode<Timer>("SlideTimer");
+		_slideTimer.Timeout += OnSlideTimeOut;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -36,10 +51,11 @@ public partial class Player : CharacterBody2D
 		HandleGravity(delta);
 
 		// Handle Jump.
-		if (Input.IsActionJustPressed("ui_accept") && _jumpCount < _maxJump && !_isDashing)
+		if (Input.IsActionJustPressed("ui_accept") && !_isDashing)
 		{
 			HandleJump();
 		}
+		// Handle Dash
 		else if (Input.IsActionJustPressed("dash") && !IsOnFloor() && !_isDashing && _isJumping)
 		{
 			HandleDash();
@@ -53,9 +69,23 @@ public partial class Player : CharacterBody2D
 
 	private void HandleJump()
 	{
-		_velocity.Y = _jumpVelocity;
-		_jumpCount++;
-		_isJumping = true;
+		if (IsOnWall() && !IsOnFloor())
+		{
+			_isSliding = false;
+			float wallNormalX = GetWallNormal().X;
+
+			_velocity.Y = _wallJumpVelY;
+			_velocity.X = wallNormalX * _wallJumpDir;
+
+			_jumpCount = 1;
+			_isJumping = true;
+		}
+		else if (_jumpCount < _maxJump)
+		{
+			_velocity.Y = _jumpVelocity;
+			_jumpCount++;
+			_isJumping = true;
+		}
 	}
 
 	private void HandleGravity(double delta)
@@ -64,6 +94,21 @@ public partial class Player : CharacterBody2D
 		if (!IsOnFloor() && !_isDashing)
 		{
 			_velocity += GetGravity() * (float)delta;
+
+			if (IsOnWall() && _velocity.Y > 0)
+			{
+				_velocity.Y = Mathf.Min(_velocity.Y, _wallSlideSpeed);
+				_isSliding = true;
+				_slideTimer.Start(_slideTime);
+				if (_slideTime <= 0)
+				{
+					_slideTimer.Stop();
+					_isSliding = false;
+					_slideTime = 0;
+					
+					_velocity += GetGravity() * (float)delta;
+				}
+			}
 		}
 		else
 		{
@@ -74,7 +119,7 @@ public partial class Player : CharacterBody2D
 
 	private void HandleMove(double delta)
 	{
-		if (_isDashing)
+		if (_isDashing && !_isSliding && !IsOnWall())
 		{
 			_velocity.X = _dashDir * _dashSpeed;
 		}
@@ -108,5 +153,10 @@ public partial class Player : CharacterBody2D
 	private void OnDashTimerOut()
 	{
 		_isDashing = false;
+	}
+
+	private void OnSlideTimeOut()
+	{
+		_isSliding = false;
 	}
 }

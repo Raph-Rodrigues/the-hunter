@@ -6,6 +6,9 @@
 size = Vector2(40, 40)
 
 [node name="Player" type="CharacterBody2D" unique_id=1059369438]
+collision_mask = 6
+platform_floor_layers = 4294967042
+platform_wall_layers = 4
 script = ExtResource("1_3vyb7")
 
 [node name="Sprite" type="ColorRect" parent="." unique_id=647935086]
@@ -19,4 +22,8 @@ debug_color = Color(0.5786368, 0.55295855, 1.1551381e-06, 0.41960785)
 
 [node name="DashTimer" type="Timer" parent="." unique_id=1251026550]
 wait_time = 0.8
+one_shot = true
+
+[node name="SlideTimer" type="Timer" parent="." unique_id=843789087]
+wait_time = 2.5
 one_shot = true
