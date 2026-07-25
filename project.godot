@@ -23,6 +23,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="The-Hunter"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/lua-gdextension/plugin.cfg")
+
 [input]
 
 dash={
