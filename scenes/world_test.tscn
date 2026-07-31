@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://cm7b0gemer873"]
 
+[ext_resource type="PackedScene" uid="uid://da7qtbdpdk76v" path="res://scenes/heart_follower.tscn" id="1_1moov"]
 [ext_resource type="PackedScene" uid="uid://d0w3bxgrweers" path="res://scenes/player.tscn" id="1_7mhm3"]
+[ext_resource type="PackedScene" uid="uid://8bsqqxqblymw" path="res://scenes/hud.tscn" id="2_puv4i"]
+[ext_resource type="PackedScene" uid="uid://da4ivtix8o6p0" path="res://scenes/void_zone.tscn" id="4_63fu1"]
+[ext_resource type="PackedScene" uid="uid://pa7llxobi6qe" path="res://scenes/obstacle.tscn" id="5_ob026"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pje4w"]
 size = Vector2(1165, 30)
@@ -19,13 +23,19 @@ size = Vector2(18, 638)
 
 [node name="WorldTest" type="Node2D" unique_id=1038736595]
 
-[node name="Player" parent="." unique_id=1059369438 instance=ExtResource("1_7mhm3")]
+[node name="HeartFollower" parent="." unique_id=1221068232 node_paths=PackedStringArray("_targetPlayer") instance=ExtResource("1_1moov")]
+_targetPlayer = NodePath("../Player")
+
+[node name="Player" parent="." unique_id=1059369438 node_paths=PackedStringArray("_heartCompanion") instance=ExtResource("1_7mhm3")]
 position = Vector2(254, 259)
 scale = Vector2(2, 2)
 _friction = 1000.0
 _acceleration = 900.0
 _dashSpeed = 760.0
 _dashTime = 0.22
+_heartCompanion = NodePath("../HeartFollower")
+
+[node name="HUD" parent="." unique_id=665170565 instance=ExtResource("2_puv4i")]
 
 [node name="Floor" type="StaticBody2D" parent="." unique_id=1202315304]
 position = Vector2(0, 634)
@@ -66,3 +76,17 @@ collision_layer = 4
 [node name="RightCol" type="CollisionShape2D" parent="LimitRight" unique_id=1776127585]
 position = Vector2(-1, 309)
 shape = SubResource("RectangleShape2D_y6crt")
+
+[node name="VoidZone" parent="." unique_id=1739134252 instance=ExtResource("4_63fu1")]
+position = Vector2(565, 707.00006)
+scale = Vector2(99.17495, 3.3099658)
+
+[node name="Obstacle" parent="." unique_id=1738318905 instance=ExtResource("5_ob026")]
+position = Vector2(1055.9999, 595)
+scale = Vector2(-8.080582, 1.8254318)
+
+[node name="Obstacle2" parent="." unique_id=1917824283 instance=ExtResource("5_ob026")]
+position = Vector2(932, 121)
+scale = Vector2(-5.124174, 1.8254318)
+
+[connection signal="AmmoChanged" from="Player" to="HUD" method="OnPlayerAmmoChanged"]

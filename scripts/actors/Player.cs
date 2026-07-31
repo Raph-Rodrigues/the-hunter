@@ -2,7 +2,10 @@ using Godot;
 
 public partial class Player : CharacterBody2D
 {
-	[ExportGroup("Movimento")]
+    [Signal]
+    public delegate void AmmoChangedEventHandler(int currentAmmo, int maxAmmo);
+
+    [ExportGroup("Movimento")]
 	[Export] private float _speed = 300.0f;
 	[Export] private float _friction = 1200.0f;
 	[Export] private float _acceleration = 200.0f;
@@ -25,11 +28,14 @@ public partial class Player : CharacterBody2D
     [Export] private int _maxAmmo = 4;
     [Export] private PackedScene _projectileScene;
 
-    [ExportGroup("UI")]
-    [Export] private CanvasLayer _ammoUI;
+    [ExportGroup("Sistema de Vida")]
+    [Export] private int _maxHealth = 2;
+    [Export] private HeartFollower _heartCompanion;
+    [Export] private PlayerCamera _camera;
 
 	private Vector2 _velocity = Vector2.Zero;
     private Vector2 _aimDir = Vector2.Right;
+    private Vector2 _knockbackVel = Vector2.Zero;
 
 	private Timer _dashTimer;
 	private Timer _slideTimer;
@@ -37,6 +43,7 @@ public partial class Player : CharacterBody2D
 
 	private int _jumpCount;
     private int _currentAmmo;
+    private int _currentHealth;
     private float _dashDir;
 
 	private bool _isDashing;
@@ -44,6 +51,7 @@ public partial class Player : CharacterBody2D
 	private bool _isSliding;
     private bool _canSlide;
     private bool _isAmming;
+    private bool _isKnockback;
 
 	public override void _Ready()
 	{
@@ -51,8 +59,16 @@ public partial class Player : CharacterBody2D
 		_isDashing = false;
 		_isSliding = false;
         _canSlide = true;
+        _isKnockback = false;
+
+        _currentHealth = _maxHealth;
+        if (_heartCompanion != null)
+        {
+            _heartCompanion.SetTarget(this);
+        }
 
         _currentAmmo = _maxAmmo;
+        EmitSignal(SignalName.AmmoChanged, _currentAmmo, _maxAmmo);
 
 		_dashTimer = GetNode<Timer>("DashTimer");
 		_dashTimer.Timeout += OnDashTimerOut;
@@ -68,8 +84,15 @@ public partial class Player : CharacterBody2D
     {
         _velocity = Velocity;
 
+        if (_isKnockback)
+        {
+            HandleKcnockback(delta);
+            return;
+        }
+
         HandleGravity(delta);
 
+        // Aiming and Shooting Handler
         HandleCombat();
 
         // Handle Jump.
@@ -89,38 +112,49 @@ public partial class Player : CharacterBody2D
         MoveAndSlide();
     }
 
+    private void HandleKcnockback(double delta)
+    {
+        _velocity.X = Mathf.MoveToward(_velocity.X, 0, 800.0f * (float)delta);
+        _velocity.Y += GetGravity().Y * (float)delta;
+        Velocity = _velocity;
+        MoveAndSlide();
+    }
+
     private void HandleCombat()
     {
         _isAmming = Input.IsActionPressed("aim");
 
-        if (_isAmming)
+        if (_isAmming) // Aiming
         {
             _aimPivot.Visible = true;
 
+            // direction aim
             Vector2 mousePos = GetGlobalMousePosition();
             float dirX = mousePos.X > GlobalPosition.X ? 1.0f : -1.0f;
 
             Vector2 rawDirToMouse = (mousePos - GlobalPosition).Normalized();
 
             float angle = 0f;
-            if (rawDirToMouse.Y < -0.3f)
+            if (rawDirToMouse.Y < -0.3f) // up
             {
                 angle = -Mathf.Pi / 4;
             }
-            else if (rawDirToMouse.Y > 0.3f)
+            else if (rawDirToMouse.Y > 0.3f) // down
             {
                 angle = Mathf.Pi / 4;
             }
-            else
+            else // foward
             {
                 angle = 0;
             }
 
+            // setting the aim angle and direction on the UI Label
             float finalAngle = dirX > 0 ? angle : -angle;
             _aimDir = new Vector2(dirX, 0).Rotated(finalAngle).Normalized();
 
             _aimPivot.Rotation = _aimDir.Angle();
 
+            // handle shoot
             if (Input.IsActionJustPressed("shoot") && _currentAmmo > 0)
             {
                 Shoot();
@@ -131,9 +165,11 @@ public partial class Player : CharacterBody2D
             _aimPivot.Visible = false;
         }
 
+        // handle reload
         if (Input.IsActionJustPressed("reload"))
         {
             _currentAmmo = _maxAmmo;
+            EmitSignal(SignalName.AmmoChanged, _currentAmmo, _maxAmmo);
             GD.Print("Arma recarregada!");
         }
     }
@@ -141,9 +177,10 @@ public partial class Player : CharacterBody2D
     private void Shoot()
     {
         _currentAmmo--;
+        EmitSignal(SignalName.AmmoChanged, _currentAmmo, _maxAmmo); // handle HUD
         GD.Print($"Tiro disparado! munição restante: {_currentAmmo}");
 
-        if (_projectileScene != null)
+        if (_projectileScene != null) // instantiate the object on the scene
         {
             Bullet bullet = _projectileScene.Instantiate<Bullet>();
 
@@ -240,16 +277,58 @@ public partial class Player : CharacterBody2D
 		}
 	}
 
-	private void HandleDash()
-	{
-		_isDashing = true;
-		_dashTimer.Start(_dashTime);
+    private void HandleDash()
+    {
+        _isDashing = true;
+        _dashTimer.Start(_dashTime);
 
-		Vector2 dir = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
-		_dashDir = dir.X != 0 ? dir.X : 1.0f;
+        Vector2 dir = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
+        _dashDir = dir.X != 0 ? dir.X : 1.0f;
 
-		_velocity.Y = 0;
-	}
+        _velocity.Y = 0;
+    }
+
+    public void TakeDamage(int damage, Vector2 knockbackImpulse)
+    {
+        if (_isKnockback || _currentHealth <= 0) return;
+
+        _currentHealth -= damage;
+        GD.Print($"Player tomou dano! Vida restante: {_currentHealth}");
+
+        if (_camera != null)
+        {
+            _camera.Shake(intensity: 7.0f, duration: 0.25f);
+        }
+
+        if (_currentHealth == 1 && _heartCompanion != null)
+        {
+            _heartCompanion.LoseLifeAnimation();
+            _heartCompanion = null;
+        }
+
+        ApplyKnockback(knockbackImpulse);
+        if (_currentHealth <= 0)
+        {
+            DieInstant();
+        }
+    }
+
+    public void DieInstant()
+    {
+        GD.Print("Player MORREU!");
+        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+    }
+
+    private async void ApplyKnockback(Vector2 impulse)
+    {
+        _isKnockback = true;
+        _velocity = impulse;
+        Velocity = _velocity;
+
+        await ToSignal(GetTree().CreateTimer(0.2f), SceneTreeTimer.SignalName.Timeout);
+
+        _isKnockback = false;
+    }
 
 	private void OnDashTimerOut()
 	{

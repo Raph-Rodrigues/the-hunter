@@ -2,16 +2,32 @@
 
 [ext_resource type="Script" uid="uid://dugxgi46voq87" path="res://scripts/actors/Player.cs" id="1_3vyb7"]
 [ext_resource type="PackedScene" uid="uid://cpaumig0ilnaj" path="res://scenes/bullet.tscn" id="2_g2els"]
+[ext_resource type="Script" uid="uid://dkn3l8preqtxa" path="res://scripts/GameManager/PlayerCamera.cs" id="3_qhqgy"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_puv4i"]
+font_size = 26
+font_color = Color(1, 1, 0, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
 size = Vector2(40, 40)
 
-[node name="Player" type="CharacterBody2D" unique_id=1059369438]
+[node name="Player" type="CharacterBody2D" unique_id=1059369438 node_paths=PackedStringArray("_camera")]
 collision_mask = 6
 platform_floor_layers = 4294967042
 platform_wall_layers = 4
 script = ExtResource("1_3vyb7")
 _projectileScene = ExtResource("2_g2els")
+_camera = NodePath("Camera2D")
+
+[node name="SlideTimer" type="Timer" parent="." unique_id=843789087]
+wait_time = 2.5
+one_shot = true
+
+[node name="DashTimer" type="Timer" parent="." unique_id=1251026550]
+wait_time = 0.8
+one_shot = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1765150391]
 zoom = Vector2(1.5, 1.5)
@@ -28,6 +44,7 @@ drag_right_margin = 0.36
 drag_bottom_margin = 0.5
 editor_draw_limits = true
 editor_draw_drag_margin = true
+script = ExtResource("3_qhqgy")
 
 [node name="AimPivot" type="Marker2D" parent="." unique_id=877407651]
 position = Vector2(20, 20)
@@ -37,11 +54,8 @@ offset_left = 30.0
 offset_top = -22.0
 offset_right = 70.0
 offset_bottom = 14.0
-theme_override_colors/font_color = Color(1, 1, 0.18431373, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 26
 text = "--->"
+label_settings = SubResource("LabelSettings_puv4i")
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -53,11 +67,3 @@ offset_bottom = 40.0
 position = Vector2(20, 20)
 shape = SubResource("RectangleShape2D_kixg7")
 debug_color = Color(0.5786368, 0.55295855, 1.1551381e-06, 0.41960785)
-
-[node name="DashTimer" type="Timer" parent="." unique_id=1251026550]
-wait_time = 0.8
-one_shot = true
-
-[node name="SlideTimer" type="Timer" parent="." unique_id=843789087]
-wait_time = 2.5
-one_shot = true

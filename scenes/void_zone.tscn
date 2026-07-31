@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://da4ivtix8o6p0"]
+
+[ext_resource type="Script" uid="uid://b2adbyyuu8g7k" path="res://scripts/GameManager/VoidZone.cs" id="1_yij60"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
+
+[node name="VoidZone" type="Area2D" unique_id=1739134252]
+script = ExtResource("1_yij60")
+
+[node name="Coll" type="CollisionShape2D" parent="." unique_id=141786665]
+shape = SubResource("RectangleShape2D_kixg7")
+debug_color = Color(1, 0, 0.003921569, 0.41960785)

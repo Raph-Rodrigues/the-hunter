@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://8bsqqxqblymw"]
+
+[ext_resource type="Script" uid="uid://b4hlw3mpxu8sx" path="res://scripts/GameManager/Hud.cs" id="1_ahhtf"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_kixg7"]
+font_size = 64
+font_color = Color(1, 1, 0, 1)
+outline_size = 30
+outline_color = Color(0, 0, 0, 1)
+
+[node name="HUD" type="CanvasLayer" unique_id=665170565 node_paths=PackedStringArray("_ammoLabel")]
+script = ExtResource("1_ahhtf")
+_ammoLabel = NodePath("AmmoLabel")
+
+[node name="AmmoLabel" type="Label" parent="." unique_id=1850920433]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 108.0
+text = "Munição: 4 / 4"
+label_settings = SubResource("LabelSettings_kixg7")

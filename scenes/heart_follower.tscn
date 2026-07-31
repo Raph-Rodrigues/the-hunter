@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://da7qtbdpdk76v"]
+
+[ext_resource type="Script" uid="uid://byxv8ma0ap5aq" path="res://scripts/GameManager/HeartFollower.cs" id="1_axux7"]
+
+[node name="HeartFollower" type="Node2D" unique_id=1221068232]
+script = ExtResource("1_axux7")
+
+[node name="Sprite" type="ColorRect" parent="." unique_id=1457516682]
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(0.8235294, 0, 0, 1)
