@@ -20,12 +20,12 @@ size = Vector2(18, 638)
 [node name="WorldTest" type="Node2D" unique_id=1038736595]
 
 [node name="Player" parent="." unique_id=1059369438 instance=ExtResource("1_7mhm3")]
-position = Vector2(376, 267)
+position = Vector2(254, 259)
 scale = Vector2(2, 2)
 _friction = 1000.0
 _acceleration = 900.0
-_dashSpeed = 820.0
-_dashTime = 0.28
+_dashSpeed = 760.0
+_dashTime = 0.22
 
 [node name="Floor" type="StaticBody2D" parent="." unique_id=1202315304]
 position = Vector2(0, 634)

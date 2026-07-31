@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cpaumig0ilnaj"]
+
+[ext_resource type="Script" uid="uid://b7h65f6od2b1e" path="res://scripts/Prefabs/Bullet.cs" id="1_mkf8s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kixg7"]
+size = Vector2(40, 40)
+
+[node name="Bullet" type="Area2D" unique_id=1317993869]
+collision_layer = 8
+collision_mask = 22
+script = ExtResource("1_mkf8s")
+
+[node name="Sprite" type="ColorRect" parent="." unique_id=1316591422]
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(1, 0, 0, 1)
+
+[node name="Colision" type="CollisionShape2D" parent="." unique_id=1003625661]
+position = Vector2(20, 20)
+shape = SubResource("RectangleShape2D_kixg7")
+
+[node name="BulletNotifier" type="VisibleOnScreenNotifier2D" parent="." unique_id=528740224]
+
+[connection signal="body_entered" from="." to="." method="OnBodyEntered"]
+[connection signal="screen_exited" from="BulletNotifier" to="." method="OnBulletNotifierScreenExited"]
